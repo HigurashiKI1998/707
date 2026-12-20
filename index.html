@@ -163,7 +163,7 @@ summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items
           <span><b>Hachi</b><br>gastadora</span>
         </div>
         <div style="text-align:right">
-          <span><b>Nana O.</b><br>econômica</span>
+          <span><b>Osaki</b><br>econômica</span>
           <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="#e0283f" d="M16 2l4 9.4 10 .8-7.7 6.6 2.4 9.9L16 23.4l-8.7 5.3 2.4-9.9L2 12.2l10-.8z"/><circle cx="16" cy="16" r="3" fill="#000"/></svg>
         </div>
       </div>
@@ -248,7 +248,7 @@ summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items
       <p class="hint">Usado só nos meses sem nada em "Recebido mensal", na aba Gastos.</p>
       <label for="cRate">Meta de economia por mês (% da renda)</label>
       <input id="cRate" inputmode="numeric" placeholder="20">
-      <p class="hint">É o ponto de equilíbrio do medidor. Economizou mais que isso, você puxa para a Nana Osaki; menos, para a Hachi.</p>
+      <p class="hint">É o ponto de equilíbrio do medidor. Economizou mais que isso, você puxa para a Osaki; menos, para a Hachi.</p>
       <label for="cOpt">Teto para gastos opcionais (% da renda)</label>
       <input id="cOpt" inputmode="numeric" placeholder="30">
       <label for="cTaxa">Taxa anual fixa para o Tesouro (% a.a.)</label>
@@ -260,7 +260,7 @@ summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items
       <h3 style="font-size:20px">Como o medidor lê você</h3>
       <p>Ele junta duas coisas do mês: quanto da renda sobrou (comparado à sua meta) e quanto foi para gastos opcionais (comparado ao seu teto). Gastos fixos não pesam contra você, eles são o aluguel do 707.</p>
       <div class="scale">
-        <div style="border-color:var(--pink)">Hachi total<br>0–20</div><div>Hachi com juízo<br>21–40</div><div>Dividindo o quarto<br>41–60</div><div>Nana no ensaio<br>61–80</div><div style="border-color:var(--red)">Nana total<br>81–100</div>
+        <div style="border-color:var(--pink)">Hachi total<br>0–20</div><div>Hachi com juízo<br>21–40</div><div>Dividindo o quarto<br>41–60</div><div>Osaki no ensaio<br>61–80</div><div style="border-color:var(--red)">Osaki total<br>81–100</div>
       </div>
     </div>
   <div id="backup-box" class="card">
@@ -422,8 +422,8 @@ const LINES=[
  [20,'Hachi total','O mês está cor-de-rosa e o saldo, vermelho. Hora de parar de dizer "só esse"; a próxima compra pode esperar sete dias.','h'],
  [40,'Hachi com juízo','Coração mole com a carteira, mas dá para virar. Escolha um opcional para cortar até o fim do mês.','h'],
  [60,'Dividindo o quarto','Metade morango, metade guitarra. Você está no seu ponto de equilíbrio: segure os opcionais e a sobra cresce.',''],
- [80,'Nana no ensaio','Disciplina de quem quer subir no palco. O que sobra já está virando futuro.',''],
- [101,'Nana total','Casaco de couro, bolso fechado. Economia acima da meta: suas metas agradecem.','']
+ [80,'Osaki no ensaio','Disciplina de quem quer subir no palco. O que sobra já está virando futuro.',''],
+ [101,'Osaki total','Casaco de couro, bolso fechado. Economia acima da meta: suas metas agradecem.','']
 ];
 
 /* ---------- tesouro ---------- */
@@ -488,7 +488,7 @@ function render(){
   const s=score(m),v=$('verdict');
   if(s==null){
     $('title').textContent='Calibre o medidor';
-    v.className='verdict';v.textContent='Registre o que você recebeu no mês (botão + Recebido, na aba Gastos) para eu dizer se o mês está mais Hachi ou mais Nana.';
+    v.className='verdict';v.textContent='Registre o que você recebeu no mês (botão + Recebido, na aba Gastos) para eu dizer se o mês está mais Hachi ou mais Osaki.';
     $('pin').style.left='50%';
   }else{
     const L=LINES.find(l=>s<l[0]);
@@ -518,7 +518,7 @@ function renderTotal(m){
   const row=e=>{const f=e.tipo==='fixo',on=isPaid(e,mk);return`<li class="row${on?' done':''}"><button class="chk${on?' on':''}" data-pay="${esc(e.id)}" aria-pressed="${on}" aria-label="${on?'Desmarcar pago':'Marcar como pago'}: ${esc(e.nome)}">${on?'✓':''}</button><span class="t"><b>${esc(e.nome)}</b><small>${f?'Fixo':'Opcional'} · ${esc(e.cat)}${on?' · <span class="paidtag">pago</span>':''}</small></span><span class="v">${brl(e.valor)}</span></li>`};
   const srt=(a,b)=>b.valor-a.valor;
   const dueL=m.list.filter(e=>!isPaid(e,mk)).sort(srt),paidL=m.list.filter(e=>isPaid(e,mk)).sort(srt);
-  $('dueList').innerHTML=dueL.length?dueL.map(row).join(''):`<li class="empty">${m.list.length?'Tudo pago neste mês. Nana aprova.':'Nenhum gasto neste mês ainda.'}</li>`;
+  $('dueList').innerHTML=dueL.length?dueL.map(row).join(''):`<li class="empty">${m.list.length?'Tudo pago neste mês. Osaki aprova.':'Nenhum gasto neste mês ainda.'}</li>`;
   $('paidList').innerHTML=paidL.length?paidL.map(row).join(''):'<li class="empty">Toque no círculo de uma conta quando pagar.</li>';
 }
 function renderExp(m){
@@ -528,7 +528,7 @@ function renderExp(m){
     const f=e.tipo==='fixo';
     const when=f?'todo mês':new Date(e.data+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
     return`<li class="row"><span class="ic ${f?'f':'o'}">${f?'FIX':'OPC'}</span><span class="t"><b>${esc(e.nome)}</b><small>${esc(e.cat)} · ${when}${isPaid(e,mkey(cur))?' · <span class="paidtag">pago</span>':''}</small></span><span class="v">${brl(e.valor)}</span><button class="x" data-del="${esc(e.id)}" aria-label="Apagar ${esc(e.nome)}">×</button></li>`}).join('')
-    :`<li class="empty">${filter==='fixo'?'Nenhum gasto fixo ainda. Aluguel, contas e assinaturas entram aqui uma vez e valem todo mês.':filter==='opcional'?'Nenhum gasto opcional neste mês. A Nana aprova.':'Nada registrado neste mês. Toque em + Gasto para começar.'}</li>`;
+    :`<li class="empty">${filter==='fixo'?'Nenhum gasto fixo ainda. Aluguel, contas e assinaturas entram aqui uma vez e valem todo mês.':filter==='opcional'?'Nenhum gasto opcional neste mês. A Osaki aprova.':'Nada registrado neste mês. Toque em + Gasto para começar.'}</li>`;
   const by={};m.list.forEach(e=>{const k=e.tipo+'|'+e.cat;by[k]=(by[k]||0)+e.valor});
   const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),max=rows[0]?.[1]||1;
   $('cats').innerHTML=rows.length?'<h3>Para onde foi o dinheiro</h3>'+rows.map(([k,v])=>{const[t,c]=k.split('|');return`<div class="cat ${t==='fixo'?'f':''}"><span>${esc(c)}</span><i style="width:${Math.max(4,v/max*100)}%"></i><b>${brl(v)}</b></div>`}).join(''):'';
