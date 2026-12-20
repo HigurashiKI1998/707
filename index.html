@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quarto 707</title>
+<meta name="theme-color" content="#0b0809">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="707">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120e10;--card:#1d171a;--line:#352a2f;--ink:#f6eef0;--mute:#b8a8ae;--red:#e0283f;--pink:#ff9fb8;--soft:#3a1d27;--ok:#9be3b5}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+h1,h2,h3,.zine{font-family:"Special Elite","Courier New",monospace;font-weight:400;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+header{background:radial-gradient(120% 90% at 100% 0,#5a1020 0,transparent 60%),radial-gradient(90% 80% at 0 100%,#4a2030 0,transparent 60%),#0b0809;padding:calc(14px + env(safe-area-inset-top)) 0 18px;border-bottom:3px solid var(--red)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.door{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);padding:2px 10px;font-family:"Special Elite",monospace;font-size:20px;letter-spacing:.06em;transform:rotate(-2deg)}
+.month{display:flex;align-items:center;gap:4px}
+.month button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#1a1316;font-size:18px}
+.month span{font-family:"Special Elite",monospace;min-width:7.5em;text-align:center}
+.hero{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.hero h1{font-size:clamp(30px,8vw,44px);line-height:1.05}
+.meter{position:relative;margin-top:6px}
+.bar{height:18px;border-radius:9px;background:linear-gradient(90deg,var(--pink),#c9567a 45%,#7d1a2c 60%,var(--red));border:2px solid #000;box-shadow:0 0 0 1px var(--line)}
+.pin{position:absolute;top:-10px;width:36px;height:36px;margin-left:-18px;transition:left .6s}
+.ends{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px;gap:8px}
+.ends div{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.ends b{color:var(--ink);font-weight:600}
+.verdict{background:#000;border:1px solid var(--line);border-left:4px solid var(--red);padding:12px 14px;border-radius:4px;font-size:15px}
+.verdict.h{border-left-color:var(--pink)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 4px}
+.fig.rec strong{color:var(--pink)}
+.rec4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.reccard{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#3a1d27,#1d171a);border:1px solid var(--pink);border-radius:14px;padding:14px;margin-bottom:12px}
+.glass{width:52px;height:60px;flex:none}
+.reccard .t{flex:1}
+.reccard small{color:var(--mute);font-size:13px;display:block}
+.reccard strong{font-size:26px;font-family:"Special Elite",monospace;font-weight:400;color:var(--pink);display:block;line-height:1.1}
+.ic.r{background:#000;border:2px solid var(--pink);color:var(--pink)}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.fig small{display:block;color:var(--mute);font-size:13px}
+.fig strong{font-size:clamp(15px,4.4vw,20px);display:block;overflow-wrap:anywhere}
+.fig.save strong{color:var(--ok)}.fig.neg strong{color:var(--red)}
+section{padding:18px 0}
+section[hidden]{display:none}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.sh h2{font-size:24px}
+.add{border:0;background:var(--red);color:#fff;border-radius:22px;padding:0 18px;height:44px;font-weight:700}
+.add.p{background:var(--pink);color:#2a0b16}
+.seg{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.seg button{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#120e10;border-color:var(--ink)}
+ul{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px dashed var(--line)}
+.row .ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700}
+.ic.f{background:#000;border:2px solid var(--red);color:var(--red)}
+.ic.o{background:var(--pink);color:#2a0b16}
+.row .t{flex:1}
+.row .t b{display:block;font-weight:600;overflow-wrap:anywhere}
+.row .t small{color:var(--mute);font-size:13px}
+.row .v{font-weight:700;white-space:nowrap}
+.row button.x{width:44px;height:44px;border:0;background:transparent;color:var(--mute);font-size:20px;flex:none}
+.empty{color:var(--mute);padding:20px 4px;font-size:15px}
+.cats{margin-top:16px}
+.cats h3{font-size:18px;margin-bottom:8px}
+.cat{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.cat i{display:block;height:10px;border-radius:5px;background:var(--pink)}
+.cat.f i{background:var(--red)}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden}
+.goal::after{content:"";position:absolute;right:-14px;top:-14px;width:70px;height:70px;background:var(--star) no-repeat center/contain;opacity:.18}
+.goal h3{font-size:22px;padding-right:40px;overflow-wrap:anywhere}
+.gbar{height:12px;background:#000;border-radius:6px;margin:12px 0 8px;overflow:hidden;border:1px solid var(--line)}
+.gbar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--pink))}
+.gl{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.gl b{color:var(--ink)}
+.eta{margin-top:10px;font-size:15px}
+.eta strong{color:var(--pink)}
+.gact{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.gact button{height:44px;border-radius:22px;padding:0 16px;border:1px solid var(--line);background:transparent}
+.gact button.k{background:var(--ink);color:#120e10;border-color:var(--ink);font-weight:700}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+input,select{width:100%;height:48px;border-radius:10px;border:1px solid var(--line);background:#0b0809;padding:0 12px;font-size:16px}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card p{margin:.4em 0;font-size:15px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:10px;font-size:12px;text-align:center}
+.scale div{padding:8px 2px;border-radius:6px;background:#000;border:1px solid var(--line);line-height:1.25}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0b0809;border-top:2px solid var(--red);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{height:64px;border:0;background:transparent;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--ink)}
+nav button[aria-current=page] svg{color:var(--pink)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet[hidden]{display:none}
+.sheet form{width:100%;max-width:560px;background:#1a1316;border-top:3px solid var(--pink);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet h2{font-size:24px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fbtn{display:flex;gap:10px;margin-top:18px}
+.fbtn button{flex:1;height:50px;border-radius:25px;border:1px solid var(--line);background:transparent;font-weight:700}
+.fbtn button[type=submit]{background:var(--red);border-color:var(--red);color:#fff}
+.status{font-size:12px;color:var(--mute);text-align:center;padding:8px 0 0}
+.rate{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.rate b{color:var(--ink);font-size:22px;font-family:"Special Elite",monospace;font-weight:400}
+.daily{background:linear-gradient(135deg,#3a0c18,#1d171a);border:1px solid var(--red);border-radius:14px;padding:16px;margin:12px 0}
+.daily big{display:block;font-family:"Special Elite",monospace;font-size:clamp(32px,10vw,46px);line-height:1.05;color:var(--pink)}
+.daily p{margin:.3em 0 0;font-size:15px}
+.mbar{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.mbar i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--red),var(--pink))}
+h3.sub{font-size:20px;margin:20px 0 6px}
+.ic.i{background:#000;border:2px solid var(--pink);color:var(--pink)}
+details{margin-top:16px;font-size:14px;color:var(--mute)}
+summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items:center}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <span class="door" aria-label="Quarto 707">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e0283f" d="M12 1l3.1 7.2 7.9.6-6 5.2 1.9 7.7L12 17.6 5.1 21.7 7 14 1 8.8l7.9-.6z"/></svg>707
+      </span>
+      <div class="month">
+        <button id="prev" aria-label="Mês anterior">‹</button>
+        <span id="mlabel"></span>
+        <button id="next" aria-label="Próximo mês">›</button>
+      </div>
+    </div>
+    <div class="hero">
+      <h1 id="title">Seu mês está equilibrado</h1>
+      <div class="meter" aria-label="Medidor de personalidade de gastos">
+        <div class="bar"></div>
+        <svg class="pin" id="pin" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#fff" stroke="#000" stroke-width="3"/><path fill="#120e10" d="M18 7l2.6 6 6.4.5-4.9 4.2 1.5 6.3L18 20.6 12.4 24l1.5-6.3L9 13.5l6.4-.5z"/></svg>
+      </div>
+      <div class="ends">
+        <div>
+          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9c6-3 12 1 11 8-1 6-7 12-11 13C12 29 6 23 5 17 4 10 10 6 16 9z" fill="#ff9fb8"/><path d="M16 9c-2-3-5-4-7-3 2 2 4 3 7 3 3 0 5-1 7-3-2-1-5 0-7 3z" fill="#5bbf7a"/><g fill="#fff"><circle cx="12" cy="15" r=".9"/><circle cx="19" cy="14" r=".9"/><circle cx="15" cy="20" r=".9"/><circle cx="21" cy="20" r=".9"/><circle cx="11" cy="21" r=".9"/><circle cx="17" cy="25" r=".9"/></g></svg>
+          <span><b>Hachi</b><br>gastadora</span>
+        </div>
+        <div style="text-align:right">
+          <span><b>Nana O.</b><br>econômica</span>
+          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="#e0283f" d="M16 2l4 9.4 10 .8-7.7 6.6 2.4 9.9L16 23.4l-8.7 5.3 2.4-9.9L2 12.2l10-.8z"/><circle cx="16" cy="16" r="3" fill="#000"/></svg>
+        </div>
+      </div>
+      <p class="verdict" id="verdict">Comece registrando o que você recebe e seus gastos do mês.</p>
+    </div>
+    <div class="figs rec4">
+      <div class="fig rec"><small>Recebido</small><strong id="fRec">R$ 0</strong></div>
+      <div class="fig"><small>Fixos</small><strong id="fFix">R$ 0</strong></div>
+      <div class="fig"><small>Opcionais</small><strong id="fOpt">R$ 0</strong></div>
+      <div class="fig save" id="fSaveBox"><small>Sobra</small><strong id="fSave">R$ 0</strong></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="tab-gastos">
+    <div class="sh"><h2>Recebido mensal</h2><button class="add p" id="addRec">+ Recebido</button></div>
+    <div class="reccard"><svg class="glass" viewBox="0 0 48 56" aria-hidden="true"><path d="M8 6h32l-4 44a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="#ffffff22" stroke="#f6eef0" stroke-width="2.5" stroke-linejoin="round"/><path d="M10.6 20h26.8l-2.6 29.6a2.4 2.4 0 0 1-2.4 2.2H15.6a2.4 2.4 0 0 1-2.4-2.2z" fill="#ff9fb8" opacity=".55"/><path d="M24 26c4-2 8 .7 7.3 5.3C30.7 35.3 26.7 39.3 24 40c-2.7-.7-6.7-4.7-7.3-8.7C16 26.7 20 24 24 26z" fill="#e0283f"/><path d="M24 26c-1.3-2-3.3-2.7-4.7-2 1.3 1.3 2.7 2 4.7 2s3.4-.7 4.7-2c-1.4-.7-3.4 0-4.7 2z" fill="#5bbf7a"/><g fill="#fff"><circle cx="21.3" cy="30" r=".7"/><circle cx="26" cy="29.3" r=".7"/><circle cx="24" cy="33.3" r=".7"/><circle cx="27.3" cy="33.3" r=".7"/><circle cx="20.7" cy="34" r=".7"/><circle cx="24.7" cy="36.7" r=".7"/></g><path d="M14 10l-1 9" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/></svg><div class="t"><small id="recLbl">Recebido no mês</small><strong id="recTot">R$ 0</strong><small id="recSub">Salário, freelas, extras: tudo o que entrou.</small></div></div>
+    <ul id="recList" style="margin-bottom:18px"></ul>
+    <div class="sh"><h2>Gastos</h2><button class="add" id="addExp">+ Gasto</button></div>
+    <div class="seg" role="group" aria-label="Filtrar gastos">
+      <button data-f="all" aria-pressed="true">Todos</button>
+      <button data-f="fixo" aria-pressed="false">Fixos</button>
+      <button data-f="opcional" aria-pressed="false">Opcionais</button>
+    </div>
+    <ul id="expList"></ul>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <section id="tab-metas" hidden>
+    <div class="sh"><h2>Metas</h2><button class="add p" id="addGoal">+ Meta</button></div>
+    <p class="hint" id="goalHint" style="margin:0 0 12px"></p>
+    <div class="sum" id="goalSum"></div>
+    <div id="goalList"></div>
+  </section>
+
+  <section id="tab-tesouro" hidden>
+    <div class="sh"><h2>Tesouro Selic</h2><button class="add" id="addInv">+ Aporte</button></div>
+    <div class="card"><div class="rate"><span>Selic hoje<br><b id="rSelic">13,75%</b></span><span style="text-align:right">Selic 2031 no Nubank<br><b id="rUsed">13,76%</b></span></div><p class="hint" id="rInfo"></p></div>
+    <div class="figs">
+      <div class="fig"><small>Investido</small><strong id="iTot">R$ 0</strong></div>
+      <div class="fig"><small>Vale hoje</small><strong id="iNow">R$ 0</strong></div>
+      <div class="fig save"><small>Rendeu</small><strong id="iGain">R$ 0</strong></div>
+    </div>
+    <div class="daily"><small>Seu Tesouro rende por dia útil</small><big id="iDay">R$ 0,00</big><p id="iDayTxt">Coloque seu primeiro aporte para ver o rendimento.</p></div>
+    <h3 class="sub">Quanto investi por mês</h3>
+    <div id="invMonths"></div>
+    <h3 class="sub">Meus aportes</h3>
+    <ul id="invList"></ul>
+    <details><summary>Como eu calculo</summary>
+      <p>A Nubank vende o Tesouro Selic pelas taxas oficiais do Tesouro Nacional, sem taxa de corretagem. Cada aporte rende a Selic do dia (Selic over, um pouco abaixo da meta) mais o "Selic + X%" que o app mostrou na compra, que fica travado até o vencimento. O rendimento entra em cada dia útil, sem fins de semana e feriados nacionais, na conta (1 + taxa)^(1/252).</p>
+      <p>"Líquido" desconta o imposto de renda sobre o lucro (22,5% até 180 dias, 20% até 360, 17,5% até 720, 15% depois) e o IOF nos primeiros 30 dias. No Nubank não há taxa de corretagem, e a custódia da B3 é isenta até R$ 10 mil em Tesouro Selic; acima disso cobra 0,20% ao ano sobre o que passar.</p>
+      <p>É uma estimativa com a taxa atual aplicada a todo o período, sem ligação com sua conta. O saldo exato está no app do Nubank.</p>
+    </details>
+  </section>
+
+  <section id="tab-calib" hidden>
+    <div class="sh"><h2>Calibragem</h2></div>
+    <form class="card" id="cfgForm">
+      <label for="cIncome">Recebido padrão por mês (R$)</label>
+      <input id="cIncome" inputmode="decimal" placeholder="ex.: 3500">
+      <p class="hint">Usado só nos meses sem nada em "Recebido mensal", na aba Gastos.</p>
+      <label for="cRate">Meta de economia por mês (% da renda)</label>
+      <input id="cRate" inputmode="numeric" placeholder="20">
+      <p class="hint">É o ponto de equilíbrio do medidor. Economizou mais que isso, você puxa para a Nana Osaki; menos, para a Hachi.</p>
+      <label for="cOpt">Teto para gastos opcionais (% da renda)</label>
+      <input id="cOpt" inputmode="numeric" placeholder="30">
+      <label for="cTaxa">Taxa anual fixa para o Tesouro (% a.a.)</label>
+      <input id="cTaxa" inputmode="decimal" placeholder="em branco = atualização automática">
+      <p class="hint">Deixe em branco para usar a Selic que eu atualizo todo dia mais o "Selic + X%" de cada aporte.</p>
+      <div class="fbtn"><button type="submit">Salvar calibragem</button></div>
+    </form>
+    <div class="card">
+      <h3 style="font-size:20px">Como o medidor lê você</h3>
+      <p>Ele junta duas coisas do mês: quanto da renda sobrou (comparado à sua meta) e quanto foi para gastos opcionais (comparado ao seu teto). Gastos fixos não pesam contra você, eles são o aluguel do 707.</p>
+      <div class="scale">
+        <div style="border-color:var(--pink)">Hachi total<br>0–20</div><div>Hachi com juízo<br>21–40</div><div>Dividindo o quarto<br>41–60</div><div>Nana no ensaio<br>61–80</div><div style="border-color:var(--red)">Nana total<br>81–100</div>
+      </div>
+    </div>
+  <div id="backup-box" class="card">
+    <h3 style="font-size:20px">Backup dos seus dados</h3>
+    <p>Seus dados ficam só neste iPhone. Copie o backup de vez em quando e guarde no app Notas. Para trocar de celular, cole aqui e toque em Restaurar.</p>
+    <div class="gact"><button class="k" id="bkCopy" type="button">Copiar backup</button><button id="bkShow" type="button">Restaurar</button></div>
+    <div id="bkArea" hidden>
+      <label for="bkText">Cole o backup aqui</label>
+      <textarea id="bkText" rows="5" style="width:100%;border-radius:10px;border:1px solid var(--line);background:#0b0809;color:inherit;padding:10px;font:14px/1.4 monospace"></textarea>
+      <div class="fbtn"><button id="bkGo" type="button">Restaurar agora</button></div>
+    </div>
+    <p class="hint" id="bkMsg"></p>
+  </div>
+  </section>
+  <p class="status" id="status">Carregando seus dados…</p>
+</main>
+
+<nav>
+  <div class="wrap">
+    <button data-tab="gastos" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Gastos</button>
+    <button data-tab="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6.6 7.2.6-5.5 4.7 1.7 7.1L12 17.3 5.6 21l1.7-7.1L1.8 9.2 9 8.6z"/></svg>Metas</button>
+    <button data-tab="tesouro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 20V10M10 20V10M14 20V10M19 20V10M2 10l10-6 10 6z"/></svg>Tesouro</button>
+    <button data-tab="calib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Calibragem</button>
+  </div>
+</nav>
+
+<div class="sheet" id="expSheet" hidden>
+  <form id="expForm">
+    <h2 id="expTitle">Novo gasto</h2>
+    <div class="seg" role="group" aria-label="Tipo de gasto" style="margin-top:12px">
+      <button type="button" data-t="opcional" aria-pressed="true">Opcional</button>
+      <button type="button" data-t="fixo" aria-pressed="false">Fixo (todo mês)</button>
+    </div>
+    <label for="eName">Descrição</label>
+    <input id="eName" required placeholder="ex.: show, aluguel, delivery">
+    <div class="two">
+      <div><label for="eVal">Valor (R$)</label><input id="eVal" required inputmode="decimal" placeholder="0,00"></div>
+      <div><label for="eDate" id="eDateL">Data</label><input id="eDate" type="date"></div>
+    </div>
+    <label for="eCat">Categoria</label>
+    <select id="eCat"></select>
+    <p class="hint" id="eHint"></p>
+    <div class="fbtn"><button type="button" class="cancel">Cancelar</button><button type="submit">Salvar</button></div>
+  </form>
+</div>
+
+<div class="sheet" id="goalSheet" hidden>
+  <form id="goalForm">
+    <h2 id="goalTitle">Nova meta</h2>
+    <label for="gName">Projeto</label>
+    <input id="gName" required placeholder="ex.: viagem para Tóquio, guitarra nova">
+    <div class="two">
+      <div><label for="gTarget">Valor da meta (R$)</label><input id="gTarget" required inputmode="decimal"></div>
+      <div><label for="gSaved">Já guardei (R$)</label><input id="gSaved" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <label for="gPrazo">Quero chegar até (opcional)</label>
+    <input id="gPrazo" type="month">
+    <label for="gMonthly">Quanto separo por mês para ela (R$)</label>
+    <input id="gMonthly" inputmode="decimal" placeholder="em branco = divide sua sobra entre as metas">
+    <div class="fbtn"><button type="button" class="cancel">Cancelar</button><button type="submit">Salvar</button></div>
+  </form>
+</div>
+
+<div class="sheet" id="invSheet" hidden>
+  <form id="invForm">
+    <h2>Novo aporte no Tesouro Selic</h2>
+    <div class="two">
+      <div><label for="iVal">Valor (R$)</label><input id="iVal" required inputmode="decimal" placeholder="1.000"></div>
+      <div><label for="iDate">Data</label><input id="iDate" type="date"></div>
+    </div>
+    <div class="two">
+      <div><label for="iTit">Título no Nubank</label><select id="iTit"><option value="2031">Tesouro Selic 2031</option><option value="2029">Tesouro Selic 2029</option></select></div>
+      <div><label for="iPrem">Selic + (% a.a.)</label><input id="iPrem" inputmode="decimal"></div>
+    </div>
+    <p class="hint">Copie o "Selic + X%" que o app do Nubank mostrou na compra. Já vem preenchido com a taxa de hoje. Para registrar um resgate, use um valor negativo.</p>
+    <div class="fbtn"><button type="button" class="cancel">Cancelar</button><button type="submit">Salvar</button></div>
+  </form>
+</div>
+
+<div class="sheet" id="recSheet" hidden>
+  <form id="recForm">
+    <h2>Novo recebido</h2>
+    <div class="seg" role="group" aria-label="Frequência" style="margin-top:12px">
+      <button type="button" data-rt="fixo" aria-pressed="true">Todo mês</button>
+      <button type="button" data-rt="avulso" aria-pressed="false">Só este mês</button>
+    </div>
+    <label for="rName">Descrição</label>
+    <input id="rName" required placeholder="ex.: salário, freela, 13º">
+    <div class="two">
+      <div><label for="rVal">Valor (R$)</label><input id="rVal" required inputmode="decimal" placeholder="0,00"></div>
+      <div><label for="rDate" id="rDateL">Começa em</label><input id="rDate" type="date"></div>
+    </div>
+    <p class="hint" id="rHint">Entra automaticamente em todos os meses a partir desta data.</p>
+    <div class="fbtn"><button type="button" class="cancel">Cancelar</button><button type="submit">Salvar</button></div>
+  </form>
+</div>
+
+<div class="sheet" id="potSheet" hidden>
+  <form id="potForm">
+    <h2 id="potTitle">Guardar dinheiro</h2>
+    <label for="pVal">Valor (R$)</label>
+    <input id="pVal" required inputmode="decimal">
+    <p class="hint">Para tirar dinheiro da meta, use um valor negativo.</p>
+    <div class="fbtn"><button type="button" class="cancel">Cancelar</button><button type="submit">Guardar</button></div>
+  </form>
+</div>
+
+<div class="sheet" id="askSheet" hidden>
+  <form id="askForm">
+    <h2 id="askText">Apagar?</h2>
+    <div class="fbtn"><button type="button" class="cancel">Não</button><button type="submit">Apagar</button></div>
+  </form>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const brl=n=>(n<0?'−':'')+'R$ '+Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:Math.abs(n)%1?2:0,maximumFractionDigits:2});
+const num=s=>{s=String(s??'').trim().replace(/\s|R\$/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isFinite(n)?n:NaN};
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const mkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const MONTHS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const CATS={fixo:['Aluguel e moradia','Contas da casa','Internet e celular','Transporte','Saúde','Educação','Assinaturas','Outros fixos'],opcional:['Comida fora e delivery','Roupas e acessórios','Beleza','Shows e música','Saídas e bares','Compras por impulso','Presentes','Viagens','Outros']};
+const LS='q707';
+
+let S={exp:{},goals:{},inv:{},rec:{},cfg:{income:0,rate:20,opt:30}};
+let MKT={selicMeta:13.75,selicOver:13.65,titulos:{'2029':0.06,'2031':0.1071},atualizado:'2026-12-20',fonte:'Copom de 9/12/2026 e Tesouro Direto'};
+let cur=new Date();cur.setDate(1);
+let filter='all';
+
+try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c&&c.exp)S={...S,...c,inv:c.inv||{},rec:c.rec||{}};const m=JSON.parse(localStorage.getItem(LS+'m')||'null');if(m)MKT=m}catch(e){}
+const cache=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+
+/* ---------- calculations ---------- */
+const monthsTo=p=>{if(!p)return 0;const[y,m]=p.split('-').map(Number),d=new Date();return Math.max(0,(y-d.getFullYear())*12+(m-1-d.getMonth())+1)};
+const inMonth=(e,mk)=>e.tipo==='fixo'?(e.desde||'0000-00')<=mk&&(!e.ate||e.ate>=mk):(e.data||'').slice(0,7)===mk;
+function month(mk){
+  const list=Object.values(S.exp).filter(e=>inMonth(e,mk));
+  const fix=list.filter(e=>e.tipo==='fixo').reduce((a,e)=>a+e.valor,0);
+  const opt=list.filter(e=>e.tipo!=='fixo').reduce((a,e)=>a+e.valor,0);
+  const recs=Object.values(S.rec||{}).filter(e=>inMonth(e,mk));
+  const recebido=recs.reduce((a,e)=>a+e.valor,0);
+  const inc=recs.length?recebido:+S.cfg.income||0;
+  return{list,fix,opt,inc,recs,recebido,save:inc-fix-opt};
+}
+function score(m){
+  if(!m.inc)return null;
+  const meta=(+S.cfg.rate||20)/100,teto=(+S.cfg.opt||30)/100;
+  const r=m.save/m.inc;
+  const sSave=r<=0?0:Math.min(100,r/meta*60);            // meta atingida = 60
+  const o=m.opt/m.inc;
+  const sOpt=Math.max(0,Math.min(100,100-o/teto*50));      // no teto = 50
+  return Math.round(sSave*.65+sOpt*.35);
+}
+const LINES=[
+ [20,'Hachi total','O mês está cor-de-rosa e o saldo, vermelho. Hora de parar de dizer "só esse"; a próxima compra pode esperar sete dias.','h'],
+ [40,'Hachi com juízo','Coração mole com a carteira, mas dá para virar. Escolha um opcional para cortar até o fim do mês.','h'],
+ [60,'Dividindo o quarto','Metade morango, metade guitarra. Você está no seu ponto de equilíbrio: segure os opcionais e a sobra cresce.',''],
+ [80,'Nana no ensaio','Disciplina de quem quer subir no palco. O que sobra já está virando futuro.',''],
+ [101,'Nana total','Casaco de couro, bolso fechado. Economia acima da meta: suas metas agradecem.','']
+];
+
+/* ---------- tesouro ---------- */
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const HOL={};
+function hols(y){
+  if(HOL[y])return HOL[y];
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;
+  const E=new Date(y,mo-1,da),off=n=>{const x=new Date(E);x.setDate(x.getDate()+n);return ds(x)};
+  return HOL[y]=new Set(['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'].map(x=>y+'-'+x).concat([off(-48),off(-47),off(-2),off(60)]));
+}
+const isBiz=d=>d.getDay()%6!==0&&!hols(d.getFullYear()).has(ds(d));
+function bizDays(from,to){let n=0;const d=pd(from);const end=pd(to);d.setDate(d.getDate()+1);while(d<=end){if(isBiz(d))n++;d.setDate(d.getDate()+1)}return n}
+const prem=x=>x&&x.premio!=null&&x.premio!==''?+x.premio:(MKT.titulos||{})[x?.titulo||'2031']??0.1;
+const over=()=>+MKT.selicOver||+MKT.selicMeta-0.1;
+const annual=x=>{const t=num(S.cfg.taxa);return t>0?t:over()+prem(x)};
+const dRate=x=>Math.pow(1+annual(x)/100,1/252)-1;
+const IOF=[96,93,90,86,83,80,76,73,70,66,63,60,56,53,50,46,43,40,36,33,30,26,23,20,16,13,10,6,3];
+function calcInv(x){
+  const t=today(),r=dRate(x),n=x.data<=t?bizDays(x.data,t):0;
+  const now=x.valor*Math.pow(1+r,n),gain=now-x.valor;
+  const cal=Math.max(0,Math.round((pd(t)-pd(x.data))/864e5));
+  const ir=cal<=180?.225:cal<=360?.2:cal<=720?.175:.15,iof=cal<30?IOF[cal]/100:0;
+  const net=gain>0?gain*(1-iof)*(1-ir):gain;
+  return{n,now,gain,net,perDay:now*r,cal,ir,iof};
+}
+function renderInv(){
+  const t=today(),xs=Object.values(S.inv).sort((a,b)=>b.data.localeCompare(a.data)||(b.criado||'').localeCompare(a.criado||''));
+  const br=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:4})+'%',a=annual({titulo:'2031'});
+  $('rSelic').textContent=br(+MKT.selicMeta);$('rUsed').textContent=br(+a.toFixed(2))+' a.a.';
+  $('rInfo').textContent=num(S.cfg.taxa)>0?'Usando a taxa fixa da sua calibragem.':`No app do Nubank hoje: Tesouro Selic 2029 = Selic + ${br(prem({titulo:'2029'}))} · Tesouro Selic 2031 = Selic + ${br(prem({titulo:'2031'}))}. A Selic do dia (over) é ${br(over())}. Atualizado em ${pd(MKT.atualizado).toLocaleDateString('pt-BR')} (${MKT.fonte||'Banco Central'}).`;
+  let tot=0,now=0,net=0,day=0;const cs=xs.map(x=>{const c=calcInv(x);tot+=x.valor;now+=c.now;net+=c.net;day+=c.perDay;return[x,c]});
+  const cust=Math.max(0,now-10000)*.002/252;day-=cust;
+  $('iTot').textContent=brl(tot);$('iNow').textContent=brl(+now.toFixed(2));$('iGain').textContent=brl(+(now-tot).toFixed(2));
+  const f2=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  $('iDay').textContent=f2(Math.max(0,day));
+  const biz=isBiz(pd(t));
+  $('iDayTxt').textContent=xs.length?`${biz?'Hoje é dia útil e o rendimento entra.':'Hoje não é dia útil: o rendimento volta no próximo dia útil.'} No mês, cerca de ${f2(day*21)}. Lucro líquido estimado até agora: ${f2(net)} (depois de IR${cs.some(([,c])=>c.iof)?' e IOF':''}).`:'Coloque seu primeiro aporte para ver quanto ele rende por dia.';
+  const by={};xs.forEach(x=>{const k=x.data.slice(0,7);by[k]=(by[k]||0)+x.valor});
+  const ms=Object.entries(by).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12),mx=Math.max(1,...ms.map(m=>Math.abs(m[1])));
+  $('invMonths').innerHTML=ms.length?ms.map(([k,v])=>{const[y,m]=k.split('-');return`<div class="mbar"><span>${MONTHS[m-1].slice(0,3)}/${y.slice(2)}</span><i style="width:${Math.max(3,Math.abs(v)/mx*100)}%"></i><b>${brl(v)}</b></div>`}).join(''):'<p class="empty">Nenhum aporte ainda.</p>';
+  $('invList').innerHTML=cs.map(([x,c])=>`<li class="row"><span class="ic i">${x.valor<0?'RES':'SEL'}</span><span class="t"><b>${brl(x.valor)} em ${pd(x.data).toLocaleDateString('pt-BR')}</b><small>${x.valor<0?'Resgate':`Tesouro Selic ${esc(x.titulo||'2031')} · Selic + ${br(prem(x))} · vale ${f2(c.now)} · rende ${f2(c.perDay)}/dia útil · ${c.n} ${c.n===1?'dia útil':'dias úteis'}`}</small></span><span class="v" style="color:var(--ok)">${x.valor<0?'':'+'+f2(c.gain).replace('R$ ','')}</span><button class="x" data-idel="${esc(x.id)}" aria-label="Apagar aporte">×</button></li>`).join('');
+}
+
+function renderRec(m){
+  $('recLbl').textContent='Recebido em '+MONTHS[cur.getMonth()];
+  $('recTot').textContent=brl(m.recs.length?m.recebido:m.inc);
+  $('recSub').textContent=m.recs.length?(m.recs.length===1?'1 entrada':m.recs.length+' entradas')+' neste mês.':m.inc?'Usando a renda da Calibragem. Toque em + Recebido para registrar o que entrou.':'Salário, freelas, extras: tudo o que entrou.';
+  $('recList').innerHTML=m.recs.sort((a,b)=>b.valor-a.valor).map(e=>{const f=e.tipo==='fixo';return`<li class="row"><span class="ic r">${f?'MÊS':'EXT'}</span><span class="t"><b>${esc(e.nome)}</b><small>${f?'todo mês':new Date(e.data+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}</small></span><span class="v" style="color:var(--pink)">${brl(e.valor)}</span><button class="x" data-rdel="${esc(e.id)}" aria-label="Apagar ${esc(e.nome)}">×</button></li>`}).join('');
+}
+
+/* ---------- render ---------- */
+function render(){
+  const mk=mkey(cur),m=month(mk);
+  $('mlabel').textContent=MONTHS[cur.getMonth()]+' '+cur.getFullYear();
+  $('fFix').textContent=brl(m.fix);$('fOpt').textContent=brl(m.opt);
+  $('fSave').textContent=m.inc?brl(m.save):'—';
+  $('fRec').textContent=m.inc?brl(m.inc):'—';
+  renderRec(m);
+  $('fSaveBox').className='fig '+(m.save<0&&m.inc?'neg':'save');
+  const s=score(m),v=$('verdict');
+  if(s==null){
+    $('title').textContent='Calibre o medidor';
+    v.className='verdict';v.textContent='Registre o que você recebeu no mês (botão + Recebido, na aba Gastos) para eu dizer se o mês está mais Hachi ou mais Nana.';
+    $('pin').style.left='50%';
+  }else{
+    const L=LINES.find(l=>s<l[0]);
+    $('title').textContent=L[1]+' · '+s;
+    v.className='verdict '+L[3];v.textContent=L[2]+tip(m);
+    $('pin').style.left=s+'%';
+  }
+  renderExp(m);renderGoals(m);renderInv();
+}
+function tip(m){
+  const t=(+S.cfg.opt||30)/100*m.inc;
+  if(m.opt>t)return' Você passou '+brl(m.opt-t)+' do teto de opcionais.';
+  if(m.opt)return' Ainda cabem '+brl(t-m.opt)+' de opcionais no teto.';
+  return'';
+}
+function renderExp(m){
+  const list=m.list.filter(e=>filter==='all'||e.tipo===filter)
+    .sort((a,b)=>(a.tipo===b.tipo?0:a.tipo==='fixo'?-1:1)||(b.data||'').localeCompare(a.data||'')||b.valor-a.valor);
+  $('expList').innerHTML=list.length?list.map(e=>{
+    const f=e.tipo==='fixo';
+    const when=f?'todo mês':new Date(e.data+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+    return`<li class="row"><span class="ic ${f?'f':'o'}">${f?'FIX':'OPC'}</span><span class="t"><b>${esc(e.nome)}</b><small>${esc(e.cat)} · ${when}</small></span><span class="v">${brl(e.valor)}</span><button class="x" data-del="${esc(e.id)}" aria-label="Apagar ${esc(e.nome)}">×</button></li>`}).join('')
+    :`<li class="empty">${filter==='fixo'?'Nenhum gasto fixo ainda. Aluguel, contas e assinaturas entram aqui uma vez e valem todo mês.':filter==='opcional'?'Nenhum gasto opcional neste mês. A Nana aprova.':'Nada registrado neste mês. Toque em + Gasto para começar.'}</li>`;
+  const by={};m.list.forEach(e=>{const k=e.tipo+'|'+e.cat;by[k]=(by[k]||0)+e.valor});
+  const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),max=rows[0]?.[1]||1;
+  $('cats').innerHTML=rows.length?'<h3>Para onde foi o dinheiro</h3>'+rows.map(([k,v])=>{const[t,c]=k.split('|');return`<div class="cat ${t==='fixo'?'f':''}"><span>${esc(c)}</span><i style="width:${Math.max(4,v/max*100)}%"></i><b>${brl(v)}</b></div>`}).join(''):'';
+}
+function renderGoals(m){
+  const gs=Object.values(S.goals).sort((a,b)=>(a.criado||'').localeCompare(b.criado||''));
+  const open=gs.filter(g=>g.guardado<g.alvo),free=open.filter(g=>!(g.mensal>0));
+  const reserved=open.reduce((a,g)=>a+(g.mensal>0?g.mensal:0),0);
+  const pool=Math.max(0,m.save-reserved),share=free.length?pool/free.length:0;
+  const T=gs.reduce((a,g)=>a+g.alvo,0),G=gs.reduce((a,g)=>a+Math.min(g.guardado,g.alvo),0);
+  const need=open.reduce((a,g)=>{const n=monthsTo(g.prazo);return a+(n?Math.max(0,g.alvo-g.guardado)/n:0)},0);
+  $('goalSum').innerHTML=gs.length?`<div class="fig"><small>Total das metas</small><strong>${brl(T)}</strong></div><div class="fig"><small>Já juntei</small><strong>${brl(G)}</strong></div><div class="fig neg"><small>Falta juntar</small><strong>${brl(T-G)}</strong></div><div class="fig"><small>Preciso por mês (prazos)</small><strong>${need?brl(Math.round(need)):'—'}</strong></div>`:'';
+  $('goalHint').textContent=m.inc?`Sobra de ${MONTHS[cur.getMonth()]}: ${brl(m.save)}. É ela que define em quanto tempo cada meta chega.`:'Registre o que você recebe no mês para eu calcular os prazos.';
+  $('goalList').innerHTML=gs.length?gs.map(g=>{
+    const p=Math.min(100,g.guardado/g.alvo*100),falta=Math.max(0,g.alvo-g.guardado);
+    const rate=g.mensal>0?g.mensal:share;
+    let eta;
+    if(!falta)eta='<strong>Meta alcançada!</strong> Hora de comemorar no 707.';
+    else if(rate>0){
+      const n=Math.ceil(falta/rate),d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);
+      eta=`Guardando ${brl(rate)} por mês${g.mensal>0?'':' (sua parte da sobra)'}, chega em <strong>${n} ${n===1?'mês':'meses'}</strong>, por volta de ${MONTHS[d.getMonth()]} de ${d.getFullYear()}.`;
+    }else eta='No ritmo deste mês não sobra nada para ela. Corte um opcional ou defina quanto separar por mês.';
+    const nm=monthsTo(g.prazo);
+    if(falta&&g.prazo){const[py,pm]=g.prazo.split('-');eta+=nm?`<br>Para chegar até ${MONTHS[pm-1]} de ${py}, junte <strong>${brl(Math.ceil(falta/nm))} por mês</strong>.`:'<br>O prazo que você escolheu já passou: atualize a data.'}
+    return`<article class="goal"><h3>${esc(g.nome)}</h3><div class="gbar"><i style="width:${p}%"></i></div>
+      <div class="gl"><span>Guardado <b>${brl(g.guardado)}</b> de ${brl(g.alvo)}</span><span>Falta <b>${brl(falta)}</b></span></div>
+      <p class="eta">${eta}</p>
+      <div class="gact"><button class="k" data-pot="${esc(g.id)}">+ Guardar</button><button data-edit="${esc(g.id)}">Editar</button><button data-gdel="${esc(g.id)}">Apagar</button></div></article>`}).join('')
+    :'<p class="empty">Nenhuma meta ainda. Uma viagem, um curso, um instrumento novo: coloque o valor e eu calculo quando você chega lá.</p>';
+}
+
+/* ---------- storage (neste iPhone) ---------- */
+function put(kind,obj){S[kind][obj.id]=obj;cache();render()}
+function del(kind,id){delete S[kind][id];cache();render()}
+function saveCfg(){cache();render()}
+const status=t=>$('status').textContent=t;
+const uid4=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const saveMkt=()=>{try{localStorage.setItem(LS+'m',JSON.stringify(MKT))}catch(e){}};
+async function selic(){
+  if(MKT.atualizado===today()&&MKT.auto)return;
+  try{
+    const get=async n=>{const r=await fetch('https://api.bcb.gov.br/dados/serie/bcdata.sgs.'+n+'/dados/ultimos/1?formato=json');if(!r.ok)throw 0;const j=await r.json();return parseFloat(String(j[0].valor).replace(',','.'))};
+    const [meta,over]=await Promise.all([get(432),get(1178)]);
+    if(meta>0)MKT.selicMeta=meta;if(over>0)MKT.selicOver=over;
+    MKT.atualizado=today();MKT.auto=true;MKT.fonte='Banco Central';saveMkt();render();
+  }catch(e){}
+}
+function start(){
+  try{navigator.storage?.persist?.()}catch(e){}
+  status(navigator.onLine===false?'Sem internet: tudo funciona, a Selic atualiza quando voltar.':'Salvo neste iPhone.');
+  selic();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+/* ---------- UI ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));
+  b.setAttribute('aria-current','page');
+  ['gastos','metas','tesouro','calib'].forEach(t=>$('tab-'+t).hidden=t!==b.dataset.tab);
+  scrollTo({top:$('tab-'+b.dataset.tab).offsetTop-8,behavior:'smooth'});
+});
+$('prev').onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};
+$('next').onclick=()=>{cur.setMonth(cur.getMonth()+1);render()};
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+
+const open=id=>{$(id).hidden=false;setTimeout(()=>$(id).querySelector('input')?.focus(),50)};
+const close=id=>$(id).hidden=true;
+document.querySelectorAll('.sheet').forEach(sh=>{
+  sh.addEventListener('click',e=>{if(e.target===sh||e.target.classList.contains('cancel'))sh.hidden=true});
+});
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.sheet').forEach(s=>s.hidden=true)});
+
+/* expense */
+let eTipo='opcional';
+function setTipo(t){
+  eTipo=t;document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t));
+  $('eCat').innerHTML=CATS[t].map(c=>`<option>${c}</option>`).join('');
+  $('eDateL').textContent=t==='fixo'?'Começa em':'Data';
+  $('eHint').textContent=t==='fixo'?'Entra automaticamente em todos os meses a partir desta data.':'Conta só no mês da data.';
+}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTipo(b.dataset.t));
+$('addExp').onclick=()=>{
+  $('expForm').reset();setTipo(filter==='fixo'?'fixo':'opcional');
+  const t=today(),mk=mkey(cur);$('eDate').value=t.slice(0,7)===mk?t:mk+'-01';open('expSheet');
+};
+$('expForm').onsubmit=e=>{
+  e.preventDefault();
+  const v=num($('eVal').value),n=$('eName').value.trim();
+  if(!n||!(v>0)){$('eVal').focus();return}
+  const d=$('eDate').value||today();
+  const o={id:uid4(),tipo:eTipo,nome:n,valor:Math.round(v*100)/100,cat:$('eCat').value,data:d,criado:new Date().toISOString()};
+  if(eTipo==='fixo')o.desde=d.slice(0,7);
+  put('exp',o);close('expSheet');
+};
+
+/* recebido */
+let rTipo='fixo';
+function setRT(t){rTipo=t;document.querySelectorAll('[data-rt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.rt===t));$('rDateL').textContent=t==='fixo'?'Começa em':'Data';$('rHint').textContent=t==='fixo'?'Entra automaticamente em todos os meses a partir desta data.':'Conta só no mês da data.'}
+document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>setRT(b.dataset.rt));
+$('addRec').onclick=()=>{$('recForm').reset();setRT('fixo');const t=today(),mk=mkey(cur);$('rDate').value=t.slice(0,7)===mk?t:mk+'-01';open('recSheet')};
+$('recForm').onsubmit=e=>{
+  e.preventDefault();const v=num($('rVal').value),n=$('rName').value.trim();
+  if(!n||!(v>0)){$('rVal').focus();return}
+  const d=$('rDate').value||today();
+  const o={id:uid4(),tipo:rTipo,nome:n,valor:Math.round(v*100)/100,data:d,criado:new Date().toISOString()};
+  if(rTipo==='fixo')o.desde=d.slice(0,7);
+  put('rec',o);close('recSheet');
+};
+
+/* confirm */
+let askDo=null;
+const ask=(t,fn,btn)=>{$('askText').textContent=t;$('askForm').querySelector('[type=submit]').textContent=btn||'Apagar';askDo=fn;open('askSheet')};
+$('askForm').onsubmit=e=>{e.preventDefault();close('askSheet');askDo&&askDo()};
+
+$('recList').onclick=e=>{
+  const id=e.target.closest('[data-rdel]')?.dataset.rdel;if(!id)return;const x=S.rec[id];
+  if(x.tipo==='fixo')ask(`"${x.nome}" entra todo mês. Encerrar a partir de ${MONTHS[cur.getMonth()]}? Os meses anteriores continuam com ele.`,()=>{const prev=new Date(cur);prev.setMonth(prev.getMonth()-1);const pk=mkey(prev);if(pk<(x.desde||''))del('rec',id);else put('rec',{...x,ate:pk})},'Encerrar');
+  else ask(`Apagar "${x.nome}" (${brl(x.valor)})?`,()=>del('rec',id));
+};
+$('expList').onclick=e=>{
+  const id=e.target.closest('[data-del]')?.dataset.del;if(!id)return;
+  const x=S.exp[id];
+  if(x.tipo==='fixo'){
+    const mk=mkey(cur);
+    ask(`"${x.nome}" é fixo. Encerrar a partir de ${MONTHS[cur.getMonth()]}? Os meses anteriores continuam com ele.`,()=>{
+      const prev=new Date(cur);prev.setMonth(prev.getMonth()-1);const pk=mkey(prev);
+      if(pk<(x.desde||''))del('exp',id);else put('exp',{...x,ate:pk});
+    },'Encerrar');
+  }else ask(`Apagar "${x.nome}" (${brl(x.valor)})?`,()=>del('exp',id));
+};
+
+/* goals */
+let gEdit=null,gPot=null;
+$('addGoal').onclick=()=>{gEdit=null;$('goalForm').reset();$('goalTitle').textContent='Nova meta';open('goalSheet')};
+$('goalForm').onsubmit=e=>{
+  e.preventDefault();
+  const a=num($('gTarget').value),sv=num($('gSaved').value)||0,mn=num($('gMonthly').value);
+  if(!(a>0)){$('gTarget').focus();return}
+  const old=gEdit?S.goals[gEdit]:{id:uid4(),criado:new Date().toISOString()};
+  put('goals',{...old,nome:$('gName').value.trim()||'Meta',alvo:a,guardado:Math.max(0,sv),mensal:mn>0?mn:0,prazo:$('gPrazo').value||''});
+  close('goalSheet');
+};
+$('goalList').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const g=S.goals[b.dataset.pot||b.dataset.edit||b.dataset.gdel];if(!g)return;
+  if(b.dataset.pot){gPot=g.id;$('potForm').reset();$('potTitle').textContent='Guardar para '+g.nome;open('potSheet')}
+  else if(b.dataset.edit){gEdit=g.id;$('goalTitle').textContent='Editar meta';$('gName').value=g.nome;$('gTarget').value=String(g.alvo).replace('.',',');$('gSaved').value=String(g.guardado).replace('.',',');$('gMonthly').value=g.mensal?String(g.mensal).replace('.',','):'';$('gPrazo').value=g.prazo||'';open('goalSheet')}
+  else ask(`Apagar a meta "${g.nome}"?`,()=>del('goals',g.id));
+};
+$('potForm').onsubmit=e=>{
+  e.preventDefault();const v=num($('pVal').value);if(!v){$('pVal').focus();return}
+  const g=S.goals[gPot];put('goals',{...g,guardado:Math.max(0,Math.round((g.guardado+v)*100)/100)});close('potSheet');
+};
+
+/* tesouro */
+const fillPrem=()=>$('iPrem').value=String(prem({titulo:$('iTit').value})).replace('.',',');
+$('iTit').onchange=fillPrem;
+$('addInv').onclick=()=>{$('invForm').reset();$('iDate').value=today();fillPrem();open('invSheet')};
+$('invForm').onsubmit=e=>{
+  e.preventDefault();const v=num($('iVal').value);if(!v){$('iVal').focus();return}
+  const pm=num($('iPrem').value);
+  put('inv',{id:uid4(),valor:Math.round(v*100)/100,data:$('iDate').value||today(),titulo:$('iTit').value,premio:isFinite(pm)?pm:'',criado:new Date().toISOString()});close('invSheet');
+};
+$('invList').onclick=e=>{const id=e.target.closest('[data-idel]')?.dataset.idel;if(!id)return;const x=S.inv[id];ask(`Apagar o aporte de ${brl(x.valor)} de ${pd(x.data).toLocaleDateString('pt-BR')}?`,()=>del('inv',id))};
+
+/* calibration */
+function fillCfg(){
+  if(document.activeElement?.closest?.('#cfgForm'))return;
+  $('cIncome').value=S.cfg.income?String(S.cfg.income).replace('.',','):'';
+  $('cRate').value=S.cfg.rate??'';$('cOpt').value=S.cfg.opt??'';
+  $('cTaxa').value=S.cfg.taxa?String(S.cfg.taxa).replace('.',','):'';
+}
+$('cfgForm').onsubmit=e=>{
+  e.preventDefault();
+  const i=num($('cIncome').value),r=num($('cRate').value),o=num($('cOpt').value);
+  const tx=num($('cTaxa').value);
+  S.cfg={income:i>0?i:0,rate:r>0&&r<100?r:20,opt:o>0&&o<=100?o:30,taxa:tx>0?tx:''};
+  saveCfg();status('Calibragem salva.');
+  $('cfgForm').querySelector('[type=submit]').blur();fillCfg();
+};
+
+/* backup */
+$('bkCopy').onclick=async()=>{
+  const txt=JSON.stringify({app:'q707',v:1,em:new Date().toISOString(),exp:S.exp,goals:S.goals,inv:S.inv,rec:S.rec,cfg:S.cfg});
+  $('bkArea').hidden=false;$('bkText').value=txt;$('bkMsg').textContent='O backup está na caixa acima.';
+  try{await navigator.clipboard.writeText(txt);$('bkMsg').textContent='Backup copiado. Cole no app Notas para guardar.'}catch(e){$('bkMsg').textContent='Toque na caixa, selecione tudo e copie.'}
+};
+$('bkShow').onclick=()=>{$('bkArea').hidden=!$('bkArea').hidden;$('bkText').value='';$('bkText').focus()};
+$('bkGo').onclick=()=>{
+  let d;try{d=JSON.parse($('bkText').value.trim())}catch(e){$('bkMsg').textContent='Esse texto não é um backup do 707.';return}
+  if(!d||d.app!=='q707'||typeof d.exp!=='object'){$('bkMsg').textContent='Esse texto não é um backup do 707.';return}
+  ask('Restaurar o backup? Os dados atuais deste iPhone serão trocados pelos do backup.',()=>{
+    S={exp:d.exp||{},goals:d.goals||{},inv:d.inv||{},rec:d.rec||{},cfg:{income:0,rate:20,opt:30,...(d.cfg||{})}};
+    cache();fillCfg();render();$('bkArea').hidden=true;$('bkMsg').textContent='Backup restaurado.';
+  },'Restaurar');
+};
+
+fillCfg();render();start();
+}
+</script>
+</body>
+</html>
