@@ -135,6 +135,15 @@ summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items
 .chk.on{background:var(--ok);border-color:var(--ok);color:#0b0809}
 .row.done .t b,.row.done .v{opacity:.55}
 .paidtag{color:var(--ok)}
+.st{display:inline-flex;align-items:center;gap:5px;min-height:36px;margin-top:6px;padding:0 14px;border-radius:18px;border:1.5px dashed var(--pink);background:transparent;color:var(--pink);font-size:13px;font-weight:700;white-space:nowrap}
+.st.pg{border:1.5px solid var(--ok);background:var(--ok);color:#0b0809}
+.st.an{border:1.5px solid var(--ok);background:transparent;color:var(--ok)}
+.stopt{display:grid;gap:10px;margin-top:14px}
+.stopt button{min-height:56px;border-radius:14px;border:1px solid var(--line);background:#120e10;color:var(--ink);font-size:16px;font-weight:700;text-align:left;padding:0 16px;display:flex;align-items:center;gap:12px}
+.stopt button[aria-pressed=true]{border-color:var(--pink);background:var(--soft)}
+.stopt i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none}
+.stopt .a i{border:2px dashed var(--pink);color:var(--pink)}.stopt .p i{background:var(--ok);color:#0b0809}.stopt .n i{border:2px solid var(--ok);color:var(--ok)}
+.stopt small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -188,6 +197,8 @@ summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items
       <button data-f="all" aria-pressed="true">Todos</button>
       <button data-f="fixo" aria-pressed="false">Fixos</button>
       <button data-f="opcional" aria-pressed="false">Opcionais</button>
+      <button data-f="apagar" aria-pressed="false">A pagar</button>
+      <button data-f="pago" aria-pressed="false">Pagos</button>
     </div>
     <ul id="expList"></ul>
     <div class="cats" id="cats"></div>
@@ -200,6 +211,7 @@ summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items
       <big id="totAll">R$ 0</big>
       <div class="pbar"><i id="totBar" style="width:0%"></i></div>
       <div class="pl"><span>Já pago <b class="paid" id="totPaid">R$ 0</b></span><span>Falta pagar <b class="due" id="totDue">R$ 0</b></span></div>
+      <p class="hint" id="totAnt" hidden></p>
     </div>
     <div class="figs">
       <div class="fig"><small>Fixos</small><strong id="tFix">R$ 0</strong></div>
@@ -369,6 +381,18 @@ summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items
   </form>
 </div>
 
+<div class="sheet" id="stSheet" hidden>
+  <form id="stForm">
+    <h2 id="stTitle">Situação</h2>
+    <div class="stopt" role="group" aria-label="Situação do pagamento">
+      <button type="button" class="a" data-set="none"><i>!</i><span>A pagar<small>Ainda não paguei</small></span></button>
+      <button type="button" class="p" data-set="pago"><i>✓</i><span>Pago<small>Paguei no vencimento</small></span></button>
+      <button type="button" class="n" data-set="antecipado"><i>»</i><span>Pago antecipado<small>Paguei antes do vencimento</small></span></button>
+    </div>
+    <div class="fbtn"><button type="button" class="cancel">Cancelar</button></div>
+  </form>
+</div>
+
 <div class="sheet" id="askSheet" hidden>
   <form id="askForm">
     <h2 id="askText">Apagar?</h2>
@@ -504,31 +528,38 @@ function tip(m){
   if(m.opt)return' Ainda cabem '+brl(t-m.opt)+' de opcionais no teto.';
   return'';
 }
-const isPaid=(e,mk)=>e.tipo==='fixo'?!!(e.pagos&&e.pagos[mk]):!!e.pago;
+const statusOf=(e,mk)=>{const v=e.tipo==='fixo'?(e.pagos&&e.pagos[mk]):e.pago;return v==='antecipado'?'antecipado':v?'pago':'none'};
+const isPaid=(e,mk)=>statusOf(e,mk)!=='none';
+const setStatus=(e,mk,st)=>{const v=st==='none'?null:st==='antecipado'?'antecipado':true;
+  if(e.tipo==='fixo'){const pg={...(e.pagos||{})};if(v)pg[mk]=v;else delete pg[mk];put('exp',{...e,pagos:pg})}
+  else{const o={...e};if(v)o.pago=v;else delete o.pago;put('exp',o)}};
+const stPill=(e,mk)=>{const st=statusOf(e,mk);return`<button class="st${st==='pago'?' pg':st==='antecipado'?' an':''}" data-st="${esc(e.id)}" aria-label="Situação de ${esc(e.nome)}: ${st==='none'?'a pagar':st==='pago'?'pago':'pago antecipado'}. Toque para mudar">${st==='none'?'○ A pagar':st==='pago'?'✓ Pago':'» Pago antecipado'}</button>`};
 function renderTotal(m){
   const mk=mkey(cur),total=m.fix+m.opt,paid=m.list.filter(e=>isPaid(e,mk)).reduce((a,e)=>a+e.valor,0),due=total-paid;
   $('totLbl').textContent='Total de gastos em '+MONTHS[cur.getMonth()];
   $('totAll').textContent=brl(total);$('totPaid').textContent=brl(paid);$('totDue').textContent=brl(due);
   $('totBar').style.width=(total?paid/total*100:0)+'%';
+  const ant=m.list.filter(e=>statusOf(e,mk)==='antecipado').reduce((a,e)=>a+e.valor,0);
+  $('totAnt').hidden=!ant;$('totAnt').textContent=ant?'Desse total pago, '+brl(ant)+' foi pago antecipado.':'';
   $('tFix').textContent=brl(m.fix);$('tOpt').textContent=brl(m.opt);
   const y=cur.getFullYear(),n=new Date(),last=y<n.getFullYear()?12:y===n.getFullYear()?Math.max(n.getMonth()+1,cur.getMonth()+1):cur.getMonth()+1;
   let yr=0,used=0;for(let i=1;i<=last;i++){const x=month(y+'-'+pad(i));const t=x.fix+x.opt;yr+=t;if(t)used++}
   $('tYearL').textContent='Em '+y;$('tYear').textContent=brl(yr);
   $('tAvg').textContent=used?`Média de ${brl(Math.round(yr/used))} por mês em ${used} ${used===1?'mês':'meses'} com gastos.`:'';
-  const row=e=>{const f=e.tipo==='fixo',on=isPaid(e,mk);return`<li class="row${on?' done':''}"><button class="chk${on?' on':''}" data-pay="${esc(e.id)}" aria-pressed="${on}" aria-label="${on?'Desmarcar pago':'Marcar como pago'}: ${esc(e.nome)}">${on?'✓':''}</button><span class="t"><b>${esc(e.nome)}</b><small>${f?'Fixo':'Opcional'} · ${esc(e.cat)}${on?' · <span class="paidtag">pago</span>':''}</small></span><span class="v">${brl(e.valor)}</span></li>`};
+  const row=e=>{const f=e.tipo==='fixo',on=isPaid(e,mk);return`<li class="row${on?' done':''}"><button class="chk${on?' on':''}" data-pay="${esc(e.id)}" aria-pressed="${on}" aria-label="${on?'Desmarcar pago':'Marcar como pago'}: ${esc(e.nome)}">${on?'✓':''}</button><span class="t"><b>${esc(e.nome)}</b><small>${f?'Fixo':'Opcional'} · ${esc(e.cat)}${on?' · <span class="paidtag">'+(statusOf(e,mk)==='antecipado'?'pago antecipado':'pago')+'</span>':''}</small></span><span class="v">${brl(e.valor)}</span></li>`};
   const srt=(a,b)=>b.valor-a.valor;
   const dueL=m.list.filter(e=>!isPaid(e,mk)).sort(srt),paidL=m.list.filter(e=>isPaid(e,mk)).sort(srt);
   $('dueList').innerHTML=dueL.length?dueL.map(row).join(''):`<li class="empty">${m.list.length?'Tudo pago neste mês. Osaki aprova.':'Nenhum gasto neste mês ainda.'}</li>`;
   $('paidList').innerHTML=paidL.length?paidL.map(row).join(''):'<li class="empty">Toque no círculo de uma conta quando pagar.</li>';
 }
 function renderExp(m){
-  const list=m.list.filter(e=>filter==='all'||e.tipo===filter)
+  const mk=mkey(cur),list=m.list.filter(e=>filter==='all'||(filter==='apagar'?!isPaid(e,mk):filter==='pago'?isPaid(e,mk):e.tipo===filter))
     .sort((a,b)=>(a.tipo===b.tipo?0:a.tipo==='fixo'?-1:1)||(b.data||'').localeCompare(a.data||'')||b.valor-a.valor);
   $('expList').innerHTML=list.length?list.map(e=>{
     const f=e.tipo==='fixo';
     const when=f?'todo mês':new Date(e.data+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
-    return`<li class="row"><span class="ic ${f?'f':'o'}">${f?'FIX':'OPC'}</span><span class="t"><b>${esc(e.nome)}</b><small>${esc(e.cat)} · ${when}${isPaid(e,mkey(cur))?' · <span class="paidtag">pago</span>':''}</small></span><span class="v">${brl(e.valor)}</span><button class="x" data-ed="${esc(e.id)}" aria-label="Editar ${esc(e.nome)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button><button class="x" data-del="${esc(e.id)}" aria-label="Apagar ${esc(e.nome)}">×</button></li>`}).join('')
-    :`<li class="empty">${filter==='fixo'?'Nenhum gasto fixo ainda. Aluguel, contas e assinaturas entram aqui uma vez e valem todo mês.':filter==='opcional'?'Nenhum gasto opcional neste mês. A Osaki aprova.':'Nada registrado neste mês. Toque em + Gasto para começar.'}</li>`;
+    return`<li class="row"><span class="ic ${f?'f':'o'}">${f?'FIX':'OPC'}</span><span class="t"><b>${esc(e.nome)}</b><small>${esc(e.cat)} · ${when}</small>${stPill(e,mk)}</span><span class="v">${brl(e.valor)}</span><button class="x" data-ed="${esc(e.id)}" aria-label="Editar ${esc(e.nome)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button><button class="x" data-del="${esc(e.id)}" aria-label="Apagar ${esc(e.nome)}">×</button></li>`}).join('')
+    :`<li class="empty">${filter==='fixo'?'Nenhum gasto fixo ainda. Aluguel, contas e assinaturas entram aqui uma vez e valem todo mês.':filter==='opcional'?'Nenhum gasto opcional neste mês. A Osaki aprova.':filter==='apagar'?(m.list.length?'Tudo pago neste mês. Osaki aprova.':'Nenhum gasto neste mês ainda.'):filter==='pago'?'Nada pago ainda neste mês. Toque em “A pagar” ao lado de um gasto quando pagar.':'Nada registrado neste mês. Toque em + Gasto para começar.'}</li>`;
   const by={};m.list.forEach(e=>{const k=e.tipo+'|'+e.cat;by[k]=(by[k]||0)+e.valor});
   const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),max=rows[0]?.[1]||1;
   $('cats').innerHTML=rows.length?'<h3>Para onde foi o dinheiro</h3>'+rows.map(([k,v])=>{const[t,c]=k.split('|');return`<div class="cat ${t==='fixo'?'f':''}"><span>${esc(c)}</span><i style="width:${Math.max(4,v/max*100)}%"></i><b>${brl(v)}</b></div>`}).join(''):'';
@@ -636,6 +667,13 @@ const togglePay=ev=>{
   else put('exp',{...e,pago:!e.pago});
 };
 $('dueList').onclick=togglePay;$('paidList').onclick=togglePay;
+let stId=null;
+const openSt=id=>{const e=S.exp[id];if(!e)return;stId=id;const st=statusOf(e,mkey(cur));
+  $('stTitle').textContent=e.nome+' · '+brl(e.valor);
+  document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===st));
+  $('stSheet').hidden=false};
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const e=S.exp[stId];if(e)setStatus(e,mkey(cur),b.dataset.set);close('stSheet')});
+$('stForm').onsubmit=ev=>ev.preventDefault();
 
 /* recebido */
 let rTipo='fixo';
@@ -669,6 +707,7 @@ $('recList').onclick=e=>{
   else ask(`Apagar "${x.nome}" (${brl(x.valor)})?`,()=>del('rec',id));
 };
 $('expList').onclick=e=>{
+  const sb=e.target.closest('[data-st]')?.dataset.st;if(sb){openSt(sb);return}
   const ed=e.target.closest('[data-ed]')?.dataset.ed;
   if(ed){const x=S.exp[ed];if(!x)return;eEdit=ed;$('expForm').reset();setTipo(x.tipo==='fixo'?'fixo':'opcional');$('expTitle').textContent='Editar gasto';
     $('eName').value=x.nome;$('eVal').value=String(x.valor).replace('.',',');if(CATS[eTipo].includes(x.cat))$('eCat').value=x.cat;
