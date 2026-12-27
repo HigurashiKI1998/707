@@ -233,8 +233,8 @@ summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items
   </section>
 
   <section id="tab-tesouro" hidden>
-    <div class="sh"><h2>Tesouro Selic</h2><button class="add" id="addInv">+ Aporte</button></div>
-    <div class="card"><div class="rate"><span>Selic hoje<br><b id="rSelic">13,75%</b></span><span style="text-align:right">Selic 2031 no Nubank<br><b id="rUsed">13,76%</b></span></div><p class="hint" id="rInfo"></p></div>
+    <div class="sh"><h2>Tesouro Prefixado</h2><button class="add" id="addInv">+ Aporte</button></div>
+    <div class="card"><div class="rate"><span>Prefixado 2029<br><b id="rSelic">13,59%</b></span><span style="text-align:right">Prefixado 2032<br><b id="rUsed">13,98%</b></span></div><p class="hint" id="rInfo"></p></div>
     <div class="figs">
       <div class="fig"><small>Investido</small><strong id="iTot">R$ 0</strong></div>
       <div class="fig"><small>Vale hoje</small><strong id="iNow">R$ 0</strong></div>
@@ -246,8 +246,8 @@ summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items
     <h3 class="sub">Meus aportes</h3>
     <ul id="invList"></ul>
     <details><summary>Como eu calculo</summary>
-      <p>A Nubank vende o Tesouro Selic pelas taxas oficiais do Tesouro Nacional, sem taxa de corretagem. Cada aporte rende a Selic do dia (Selic over, um pouco abaixo da meta) mais o "Selic + X%" que o app mostrou na compra, que fica travado até o vencimento. O rendimento entra em cada dia útil, sem fins de semana e feriados nacionais, na conta (1 + taxa)^(1/252).</p>
-      <p>"Líquido" desconta o imposto de renda sobre o lucro (22,5% até 180 dias, 20% até 360, 17,5% até 720, 15% depois) e o IOF nos primeiros 30 dias. No Nubank não há taxa de corretagem, e a custódia da B3 é isenta até R$ 10 mil em Tesouro Selic; acima disso cobra 0,20% ao ano sobre o que passar.</p>
+      <p>No Tesouro Prefixado a taxa é travada no dia da compra: é a "% a.a." que o app do Nubank mostra quando você compra. Cada aporte rende a própria taxa, sem depender da Selic. O rendimento entra em cada dia útil, sem fins de semana e feriados nacionais, na conta (1 + taxa)^(1/252). No vencimento cada R$ 1.000 de título vale exatamente o combinado.</p>
+      <p>Se você vender antes do vencimento, o preço segue o mercado (marcação a mercado) e pode ficar acima ou abaixo deste cálculo. "Líquido" desconta o imposto de renda sobre o lucro (22,5% até 180 dias, 20% até 360, 17,5% até 720, 15% depois) e o IOF nos primeiros 30 dias. No Nubank não há taxa de corretagem; a custódia da B3 é de 0,20% ao ano sobre o valor em Tesouro Prefixado.</p>
       <p>É uma estimativa com a taxa atual aplicada a todo o período, sem ligação com sua conta. O saldo exato está no app do Nubank.</p>
     </details>
   </section>
@@ -265,7 +265,7 @@ summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items
       <input id="cOpt" inputmode="numeric" placeholder="30">
       <label for="cTaxa">Taxa anual fixa para o Tesouro (% a.a.)</label>
       <input id="cTaxa" inputmode="decimal" placeholder="em branco = atualização automática">
-      <p class="hint">Deixe em branco para usar a Selic que eu atualizo todo dia mais o "Selic + X%" de cada aporte.</p>
+      <p class="hint">Deixe em branco. Cada aporte do Tesouro Prefixado já guarda a taxa travada na compra; esta taxa só vale para aportes antigos sem taxa.</p>
       <div class="fbtn"><button type="submit">Salvar calibragem</button></div>
     </form>
     <div class="card">
@@ -339,16 +339,16 @@ summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items
 
 <div class="sheet" id="invSheet" hidden>
   <form id="invForm">
-    <h2>Novo aporte no Tesouro Selic</h2>
+    <h2>Novo aporte no Tesouro Prefixado</h2>
     <div class="two">
       <div><label for="iVal">Valor (R$)</label><input id="iVal" required inputmode="decimal" placeholder="1.000"></div>
       <div><label for="iDate">Data</label><input id="iDate" type="date"></div>
     </div>
     <div class="two">
-      <div><label for="iTit">Título no Nubank</label><select id="iTit"><option value="2031">Tesouro Selic 2031</option><option value="2029">Tesouro Selic 2029</option></select></div>
-      <div><label for="iPrem">Selic + (% a.a.)</label><input id="iPrem" inputmode="decimal"></div>
+      <div><label for="iTit">Título no Nubank</label><select id="iTit"><option value="2029">Tesouro Prefixado 2029</option><option value="2032">Tesouro Prefixado 2032</option><option value="2037">Prefixado com Juros Semestrais 2037</option></select></div>
+      <div><label for="iPrem">Taxa travada (% a.a.)</label><input id="iPrem" required inputmode="decimal"></div>
     </div>
-    <p class="hint">Copie o "Selic + X%" que o app do Nubank mostrou na compra. Já vem preenchido com a taxa de hoje. Para registrar um resgate, use um valor negativo.</p>
+    <p class="hint">Copie a taxa "% a.a." que o app do Nubank mostrou na compra: ela fica travada até o vencimento. Já vem preenchida com a última taxa de referência; confira e corrija se for diferente. Para registrar um resgate, use um valor negativo.</p>
     <div class="fbtn"><button type="button" class="cancel">Cancelar</button><button type="submit">Salvar</button></div>
   </form>
 </div>
@@ -464,7 +464,10 @@ const isBiz=d=>d.getDay()%6!==0&&!hols(d.getFullYear()).has(ds(d));
 function bizDays(from,to){let n=0;const d=pd(from);const end=pd(to);d.setDate(d.getDate()+1);while(d<=end){if(isBiz(d))n++;d.setDate(d.getDate()+1)}return n}
 const prem=x=>x&&x.premio!=null&&x.premio!==''?+x.premio:(MKT.titulos||{})[x?.titulo||'2031']??0.1;
 const over=()=>+MKT.selicOver||+MKT.selicMeta-0.1;
-const annual=x=>{const t=num(S.cfg.taxa);return t>0?t:over()+prem(x)};
+const PRE=()=>({'2029':13.59,'2032':13.98,'2037':14.10,...(MKT.pre||{})});
+const PREDATE='21/12/2026';
+const isPre=x=>x&&x.tipo==='pre';
+const annual=x=>{if(isPre(x)&&+x.taxa>0)return +x.taxa;const t=num(S.cfg.taxa);return t>0?t:over()+prem(x)};
 const dRate=x=>Math.pow(1+annual(x)/100,1/252)-1;
 const IOF=[96,93,90,86,83,80,76,73,70,66,63,60,56,53,50,46,43,40,36,33,30,26,23,20,16,13,10,6,3];
 function calcInv(x){
@@ -477,11 +480,12 @@ function calcInv(x){
 }
 function renderInv(){
   const t=today(),xs=Object.values(S.inv).sort((a,b)=>b.data.localeCompare(a.data)||(b.criado||'').localeCompare(a.criado||''));
-  const br=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:4})+'%',a=annual({titulo:'2031'});
-  $('rSelic').textContent=br(+MKT.selicMeta);$('rUsed').textContent=br(+a.toFixed(2))+' a.a.';
-  $('rInfo').textContent=num(S.cfg.taxa)>0?'Usando a taxa fixa da sua calibragem.':`No app do Nubank hoje: Tesouro Selic 2029 = Selic + ${br(prem({titulo:'2029'}))} · Tesouro Selic 2031 = Selic + ${br(prem({titulo:'2031'}))}. A Selic do dia (over) é ${br(over())}. Atualizado em ${pd(MKT.atualizado).toLocaleDateString('pt-BR')} (${MKT.fonte||'Banco Central'}).`;
+  const br=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:4})+'%',pr=PRE();
+  $('rSelic').textContent=br(pr['2029'])+' a.a.';$('rUsed').textContent=br(pr['2032'])+' a.a.';
+  $('rInfo').textContent=`Taxas de referência do Tesouro Direto em ${PREDATE} (Prefixado com Juros Semestrais 2037: ${br(pr['2037'])}). A taxa muda todo dia; a que vale é a que o Nubank mostrar na sua compra, e ela fica travada até o vencimento.`;
   let tot=0,now=0,net=0,day=0;const cs=xs.map(x=>{const c=calcInv(x);tot+=x.valor;now+=c.now;net+=c.net;day+=c.perDay;return[x,c]});
-  const cust=Math.max(0,now-10000)*.002/252;day-=cust;
+  const selNow=cs.filter(([x])=>!isPre(x)).reduce((a,[,c])=>a+c.now,0),preNow=now-selNow;
+  const cust=(Math.max(0,selNow-10000)+Math.max(0,preNow))*.002/252;day-=cust;
   $('iTot').textContent=brl(tot);$('iNow').textContent=brl(+now.toFixed(2));$('iGain').textContent=brl(+(now-tot).toFixed(2));
   const f2=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
   $('iDay').textContent=f2(Math.max(0,day));
@@ -490,7 +494,7 @@ function renderInv(){
   const by={};xs.forEach(x=>{const k=x.data.slice(0,7);by[k]=(by[k]||0)+x.valor});
   const ms=Object.entries(by).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12),mx=Math.max(1,...ms.map(m=>Math.abs(m[1])));
   $('invMonths').innerHTML=ms.length?ms.map(([k,v])=>{const[y,m]=k.split('-');return`<div class="mbar"><span>${MONTHS[m-1].slice(0,3)}/${y.slice(2)}</span><i style="width:${Math.max(3,Math.abs(v)/mx*100)}%"></i><b>${brl(v)}</b></div>`}).join(''):'<p class="empty">Nenhum aporte ainda.</p>';
-  $('invList').innerHTML=cs.map(([x,c])=>`<li class="row"><span class="ic i">${x.valor<0?'RES':'SEL'}</span><span class="t"><b>${brl(x.valor)} em ${pd(x.data).toLocaleDateString('pt-BR')}</b><small>${x.valor<0?'Resgate':`Tesouro Selic ${esc(x.titulo||'2031')} · Selic + ${br(prem(x))} · vale ${f2(c.now)} · rende ${f2(c.perDay)}/dia útil · ${c.n} ${c.n===1?'dia útil':'dias úteis'}`}</small></span><span class="v" style="color:var(--ok)">${x.valor<0?'':'+'+f2(c.gain).replace('R$ ','')}</span><button class="x" data-idel="${esc(x.id)}" aria-label="Apagar aporte">×</button></li>`).join('');
+  $('invList').innerHTML=cs.map(([x,c])=>`<li class="row"><span class="ic i">${x.valor<0?'RES':isPre(x)?'PRE':'SEL'}</span><span class="t"><b>${brl(x.valor)} em ${pd(x.data).toLocaleDateString('pt-BR')}</b><small>${x.valor<0?'Resgate':(isPre(x)?`Tesouro Prefixado ${esc(x.titulo)} · ${br(+x.taxa)} a.a. travado`:`Tesouro Selic ${esc(x.titulo||'2031')} · Selic + ${br(prem(x))}`)+` · vale ${f2(c.now)} · rende ${f2(c.perDay)}/dia útil · ${c.n} ${c.n===1?'dia útil':'dias úteis'}`}</small></span><span class="v" style="color:var(--ok)">${x.valor<0?'':'+'+f2(c.gain).replace('R$ ','')}</span><button class="x" data-idel="${esc(x.id)}" aria-label="Apagar aporte">×</button></li>`).join('');
 }
 
 function renderRec(m){
@@ -609,7 +613,7 @@ async function selic(){
 }
 function start(){
   try{navigator.storage?.persist?.()}catch(e){}
-  status(navigator.onLine===false?'Sem internet: tudo funciona, a Selic atualiza quando voltar.':'Salvo neste iPhone.');
+  status(navigator.onLine===false?'Sem internet: tudo funciona normalmente.':'Salvo neste iPhone.');
   selic();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
@@ -749,13 +753,14 @@ $('potForm').onsubmit=e=>{
 };
 
 /* tesouro */
-const fillPrem=()=>$('iPrem').value=String(prem({titulo:$('iTit').value})).replace('.',',');
+const fillPrem=()=>$('iPrem').value=String(PRE()[$('iTit').value]).replace('.',',');
 $('iTit').onchange=fillPrem;
 $('addInv').onclick=()=>{$('invForm').reset();$('iDate').value=today();fillPrem();open('invSheet')};
 $('invForm').onsubmit=e=>{
   e.preventDefault();const v=num($('iVal').value);if(!v){$('iVal').focus();return}
   const pm=num($('iPrem').value);
-  put('inv',{id:uid4(),valor:Math.round(v*100)/100,data:$('iDate').value||today(),titulo:$('iTit').value,premio:isFinite(pm)?pm:'',criado:new Date().toISOString()});close('invSheet');
+  if(!(pm>0)){$('iPrem').focus();return}
+  put('inv',{id:uid4(),tipo:'pre',valor:Math.round(v*100)/100,data:$('iDate').value||today(),titulo:$('iTit').value,taxa:pm,criado:new Date().toISOString()});close('invSheet');
 };
 $('invList').onclick=e=>{const id=e.target.closest('[data-idel]')?.dataset.idel;if(!id)return;const x=S.inv[id];ask(`Apagar o aporte de ${brl(x.valor)} de ${pd(x.data).toLocaleDateString('pt-BR')}?`,()=>del('inv',id))};
 
