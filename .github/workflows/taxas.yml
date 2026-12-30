@@ -1,0 +1,33 @@
+name: Taxas do Tesouro
+
+on:
+  schedule:
+    # Dias úteis, 9h20, 12h20, 15h20 e 18h20 em Brasília (UTC-3)
+    - cron: '20 12,15,18,21 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: taxas
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar taxas públicas do Tesouro Prefixado
+        run: python3 scripts/taxas.py
+      - name: Salvar no repositório
+        run: |
+          if git diff --quiet -- taxas.json && git ls-files --error-unmatch taxas.json >/dev/null 2>&1; then
+            echo "Nada mudou."; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add taxas.json
+          git commit -m "Taxas do Tesouro: $(date -u +%Y-%m-%d)"
+          git push

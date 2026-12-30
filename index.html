@@ -240,7 +240,7 @@ summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items
       <div class="fig"><small>Vale hoje</small><strong id="iNow">R$ 0</strong></div>
       <div class="fig save"><small>Rendeu</small><strong id="iGain">R$ 0</strong></div>
     </div>
-    <div class="daily"><small>Seu Tesouro rende por dia útil</small><big id="iDay">R$ 0,00</big><p id="iDayTxt">Coloque seu primeiro aporte para ver o rendimento.</p></div>
+    <div class="daily"><small id="iDayLbl">Seu Tesouro rende por dia útil</small><big id="iDay">R$ 0,00</big><p id="iDayTxt">Coloque seu primeiro aporte para ver o rendimento.</p></div>
     <h3 class="sub">Quanto investi por mês</h3>
     <div id="invMonths"></div>
     <h3 class="sub">Meus aportes</h3>
@@ -348,7 +348,7 @@ summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items
       <div><label for="iTit">Título no Nubank</label><select id="iTit"><option value="2029">Tesouro Prefixado 2029</option><option value="2032">Tesouro Prefixado 2032</option><option value="2037">Prefixado com Juros Semestrais 2037</option></select></div>
       <div><label for="iPrem">Taxa travada (% a.a.)</label><input id="iPrem" required inputmode="decimal"></div>
     </div>
-    <p class="hint">Copie a taxa "% a.a." que o app do Nubank mostrou na compra: ela fica travada até o vencimento. Já vem preenchida com a última taxa de referência; confira e corrija se for diferente. Para registrar um resgate, use um valor negativo.</p>
+    <p class="hint">Copie a taxa "% a.a." que o app do Nubank mostrou na compra: ela fica travada até o vencimento. Já vem preenchida com a taxa de compra do dia; confira e corrija se for diferente. Para registrar um resgate, use um valor negativo.</p>
     <div class="fbtn"><button type="button" class="cancel">Cancelar</button><button type="submit">Salvar</button></div>
   </form>
 </div>
@@ -390,6 +390,17 @@ summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items
       <button type="button" class="n" data-set="antecipado"><i>»</i><span>Pago antecipado<small>Paguei antes do vencimento</small></span></button>
     </div>
     <div class="fbtn"><button type="button" class="cancel">Cancelar</button></div>
+  </form>
+</div>
+
+<div class="sheet" id="adjSheet" hidden>
+  <form id="adjForm">
+    <h2>Ajustar ao Nubank</h2>
+    <p class="hint" id="adjInfo"></p>
+    <label for="adjVal">Valor que o Nubank mostra hoje para este aporte (R$)</label>
+    <input id="adjVal" inputmode="decimal" placeholder="ex.: 1.226,40">
+    <p class="hint">Daqui pra frente eu sigo o preço oficial do Tesouro a partir deste valor. Deixe em branco para voltar ao cálculo pela taxa da compra.</p>
+    <div class="fbtn"><button type="button" class="cancel">Cancelar</button><button type="submit">Salvar</button></div>
   </form>
 </div>
 
@@ -478,23 +489,75 @@ function calcInv(x){
   const net=gain>0?gain*(1-iof)*(1-ir):gain;
   return{n,now,gain,net,perDay:now*r,cal,ir,iof};
 }
+/* mercado: taxas.json é atualizado pelo GitHub nos dias úteis, só com dados públicos do Tesouro */
+let TX=null;try{TX=JSON.parse(localStorage.getItem(LS+'tx')||'null')}catch(e){}
+let txBusy=false;
+async function loadTx(){
+  if(txBusy)return;txBusy=true;
+  for(const u of ['https://raw.githubusercontent.com/HigurashiKI1998/707/main/taxas.json?t='+Date.now(),'taxas.json']){
+    try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const j=await r.json();
+      if(j&&j.titulos){if(!TX||(j.atualizado||'')>=(TX.atualizado||'')){TX=j;try{localStorage.setItem(LS+'tx',JSON.stringify(j))}catch(e){}}break}}catch(e){}
+  }
+  txBusy=false;render();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadTx()});
+setInterval(()=>{if(!document.hidden)loadTx()},15*60*1000);
+const TKEY={'2029':'pre-2029','2032':'pre-2032','2037':'jur-2037'};
+const tkey=x=>TKEY[x.titulo]||('pre-'+x.titulo);
+const TT=k=>TX&&TX.titulos&&TX.titulos[k]||null;
+const VENC=k=>TT(k)?.venc||(k.split('-')[1]+'-01-01');
+const DU={};
+function du(a,b){const key=a+b;if(key in DU)return DU[key];let n=0;const d=pd(a),e=pd(b);while(d<e){if(isBiz(d))n++;d.setDate(d.getDate()+1)}return DU[key]=n}
+function puAt(k,rate,on){
+  const venc=VENC(k);if(on>=venc)return 1000;
+  const r=1+rate/100,disc=t=>Math.pow(r,-du(on,t)/252);
+  let pu=1000*disc(venc);
+  if(k.startsWith('jur-')){const c=1000*(Math.sqrt(1.1)-1),vy=+venc.slice(0,4);for(let y=+on.slice(0,4);y<=vy;y++)for(const m of['01','07']){const cd=y+'-'+m+'-01';if(cd>on&&cd<=venc)pu+=c*disc(cd)}}
+  return pu;
+}
+const qty=x=>+x.qtd>0?+x.qtd:x.valor/puAt(tkey(x),+x.taxa,x.data);
+function mkt(x){
+  if(!isPre(x)||!(+x.taxa>0)||x.valor<=0)return null;
+  const k=tkey(x),T=TT(k);if(!T)return null;
+  const h=(T.hist||[]).filter(e=>e[2]>0);const last=h[h.length-1];if(!last)return null;
+  const q=qty(x),prev=h.length>1?h[h.length-2]:null;
+  if(x.data>last[0])return{q,now:x.valor,day:0,base:last[0],rate:last[1],pu:last[2],fresh:true};
+  return{q,now:q*last[2],day:prev&&x.data<=prev[0]?q*(last[2]-prev[2]):q*last[2]-x.valor,base:last[0],prevBase:prev?.[0],rate:last[1],pu:last[2],venc:k.startsWith('pre-')?q*1000:null};
+}
 function renderInv(){
   const t=today(),xs=Object.values(S.inv).sort((a,b)=>b.data.localeCompare(a.data)||(b.criado||'').localeCompare(a.criado||''));
-  const br=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:4})+'%',pr=PRE();
-  $('rSelic').textContent=br(pr['2029'])+' a.a.';$('rUsed').textContent=br(pr['2032'])+' a.a.';
-  $('rInfo').textContent=`Taxas de referência do Tesouro Direto em ${PREDATE} (Prefixado com Juros Semestrais 2037: ${br(pr['2037'])}). A taxa muda todo dia; a que vale é a que o Nubank mostrar na sua compra, e ela fica travada até o vencimento.`;
-  let tot=0,now=0,net=0,day=0;const cs=xs.map(x=>{const c=calcInv(x);tot+=x.valor;now+=c.now;net+=c.net;day+=c.perDay;return[x,c]});
+  const br=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:4})+'%',pr=PRE(),dm=s=>pd(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  const f2=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),sg=v=>(v>0?'+':v<0?'−':'')+f2(Math.abs(v));
+  const T29=TT('pre-2029'),T32=TT('pre-2032');
+  const rl=(T,d)=>T?br(T.taxaCompra||T.taxaVenda)+' a.a.':br(d)+' a.a.';
+  $('rSelic').textContent=rl(T29,pr['2029']);$('rUsed').textContent=rl(T32,pr['2032']);
+  $('rInfo').textContent=TX&&TX.dataBase?`Taxas e preços oficiais do Tesouro Direto de ${dm(TX.dataBase)} (compra; para vender, ${T29?'2029 '+br(T29.taxaVenda):''}${T29&&T32?' e ':''}${T32?'2032 '+br(T32.taxaVenda):''}). Atualizo sozinho nos dias úteis, de manhã à noite.`
+    :`Ainda não consegui baixar as taxas do dia: mostrando a referência de ${PREDATE} e o cálculo na curva. Abra o app com internet para atualizar.`;
+  let tot=0,now=0,net=0,day=0,curve=0,live=0,base='';
+  const cs=xs.map(x=>{const c=calcInv(x),m=mkt(x);tot+=x.valor;
+    if(m){const g=m.now-x.valor,ir=c.ir,iof=c.iof;c.mk=m;c.now=m.now;c.gain=g;c.net=g>0?g*(1-iof)*(1-ir):g;day+=m.day;live++;if(m.base>base)base=m.base}
+    else day+=c.perDay;
+    now+=c.now;net+=c.net;curve+=isPre(x)&&+x.taxa>0&&x.valor>0?qty(x)*puAt(tkey(x),+x.taxa,t):c.now;return[x,c]});
   const selNow=cs.filter(([x])=>!isPre(x)).reduce((a,[,c])=>a+c.now,0),preNow=now-selNow;
-  const cust=(Math.max(0,selNow-10000)+Math.max(0,preNow))*.002/252;day-=cust;
-  $('iTot').textContent=brl(tot);$('iNow').textContent=brl(+now.toFixed(2));$('iGain').textContent=brl(+(now-tot).toFixed(2));
-  const f2=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-  $('iDay').textContent=f2(Math.max(0,day));
+  const cust=(Math.max(0,selNow-10000)+Math.max(0,preNow))*.002/252;if(!live)day-=cust;
+  const gain=now-tot;
+  $('iTot').textContent=brl(tot);$('iNow').textContent=f2(now);$('iGain').textContent=sg(gain);
+  $('iGain').parentElement.className='fig '+(gain<0?'neg':'save');
+  $('iDay').textContent=live?sg(day):f2(Math.max(0,day));
+  $('iDayLbl').textContent=live?`Variação do seu Tesouro no último dia útil (${dm(base)})`:'Seu Tesouro rende por dia útil';
+  $('iDay').style.color=live&&day<0?'var(--red)':'';
   const biz=isBiz(pd(t));
-  $('iDayTxt').textContent=xs.length?`${biz?'Hoje é dia útil e o rendimento entra.':'Hoje não é dia útil: o rendimento volta no próximo dia útil.'} No mês, cerca de ${f2(day*21)}. Lucro líquido estimado até agora: ${f2(net)} (depois de IR${cs.some(([,c])=>c.iof)?' e IOF':''}).`:'Coloque seu primeiro aporte para ver quanto ele rende por dia.';
+  $('iDayTxt').textContent=!xs.length?'Coloque seu primeiro aporte para ver quanto ele rende por dia.'
+    :live?`É o valor de mercado, o mesmo que o Nubank mostra: sobe quando as taxas caem e cai quando as taxas sobem. Se você levar até o vencimento, ganha a taxa travada; hoje, na curva, valeria ${f2(curve)}. ${net<0?'Se vendesse agora, perderia '+f2(-net)+'.':'Lucro líquido se vendesse agora: '+f2(net)+(gain>0?' (depois de IR'+(cs.some(([,c])=>c.iof)?' e IOF':'')+').':'.')}`
+    :`${biz?'Hoje é dia útil e o rendimento entra.':'Hoje não é dia útil: o rendimento volta no próximo dia útil.'} No mês, cerca de ${f2(day*21)}. Lucro líquido estimado até agora: ${f2(net)} (depois de IR${cs.some(([,c])=>c.iof)?' e IOF':''}).`;
   const by={};xs.forEach(x=>{const k=x.data.slice(0,7);by[k]=(by[k]||0)+x.valor});
   const ms=Object.entries(by).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12),mx=Math.max(1,...ms.map(m=>Math.abs(m[1])));
   $('invMonths').innerHTML=ms.length?ms.map(([k,v])=>{const[y,m]=k.split('-');return`<div class="mbar"><span>${MONTHS[m-1].slice(0,3)}/${y.slice(2)}</span><i style="width:${Math.max(3,Math.abs(v)/mx*100)}%"></i><b>${brl(v)}</b></div>`}).join(''):'<p class="empty">Nenhum aporte ainda.</p>';
-  $('invList').innerHTML=cs.map(([x,c])=>`<li class="row"><span class="ic i">${x.valor<0?'RES':isPre(x)?'PRE':'SEL'}</span><span class="t"><b>${brl(x.valor)} em ${pd(x.data).toLocaleDateString('pt-BR')}</b><small>${x.valor<0?'Resgate':(isPre(x)?`Tesouro Prefixado ${esc(x.titulo)} · ${br(+x.taxa)} a.a. travado`:`Tesouro Selic ${esc(x.titulo||'2031')} · Selic + ${br(prem(x))}`)+` · vale ${f2(c.now)} · rende ${f2(c.perDay)}/dia útil · ${c.n} ${c.n===1?'dia útil':'dias úteis'}`}</small></span><span class="v" style="color:var(--ok)">${x.valor<0?'':'+'+f2(c.gain).replace('R$ ','')}</span><button class="x" data-idel="${esc(x.id)}" aria-label="Apagar aporte">×</button></li>`).join('');
+  $('invList').innerHTML=cs.map(([x,c])=>{const m=c.mk;
+    const desc=x.valor<0?'Resgate':isPre(x)?`Tesouro Prefixado ${esc(x.titulo)} · comprado a ${br(+x.taxa)} a.a.`+(m?(m.fresh?` · preço de mercado a partir do próximo fechamento`:` · hoje ${br(m.rate)} · vale ${f2(m.now)} · no dia ${sg(m.day)}${m.venc?` · no vencimento ${f2(m.venc)}`:''}${x.qtd?' · ajustado ao Nubank':''}`):` · vale ${f2(c.now)} na curva · rende ${f2(c.perDay)}/dia útil`)
+      :`Tesouro Selic ${esc(x.titulo||'2031')} · Selic + ${br(prem(x))} · vale ${f2(c.now)} · rende ${f2(c.perDay)}/dia útil`;
+    const adj=m&&!m.fresh?`<button class="x" data-iadj="${esc(x.id)}" aria-label="Ajustar ao valor do Nubank"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>`:'';
+    return`<li class="row"><span class="ic i">${x.valor<0?'RES':isPre(x)?'PRE':'SEL'}</span><span class="t"><b>${brl(x.valor)} em ${pd(x.data).toLocaleDateString('pt-BR')}</b><small>${desc}</small></span><span class="v" style="color:${c.gain<0?'var(--red)':'var(--ok)'}">${x.valor<0?'':sg(c.gain).replace('R$ ','')}</span>${adj}<button class="x" data-idel="${esc(x.id)}" aria-label="Apagar aporte">×</button></li>`}).join('');
 }
 
 function renderRec(m){
@@ -753,7 +816,7 @@ $('potForm').onsubmit=e=>{
 };
 
 /* tesouro */
-const fillPrem=()=>$('iPrem').value=String(PRE()[$('iTit').value]).replace('.',',');
+const fillPrem=()=>{const T=TT(TKEY[$('iTit').value]);$('iPrem').value=String(T&&T.taxaCompra||PRE()[$('iTit').value]).replace('.',',')};
 $('iTit').onchange=fillPrem;
 $('addInv').onclick=()=>{$('invForm').reset();$('iDate').value=today();fillPrem();open('invSheet')};
 $('invForm').onsubmit=e=>{
@@ -762,7 +825,16 @@ $('invForm').onsubmit=e=>{
   if(!(pm>0)){$('iPrem').focus();return}
   put('inv',{id:uid4(),tipo:'pre',valor:Math.round(v*100)/100,data:$('iDate').value||today(),titulo:$('iTit').value,taxa:pm,criado:new Date().toISOString()});close('invSheet');
 };
-$('invList').onclick=e=>{const id=e.target.closest('[data-idel]')?.dataset.idel;if(!id)return;const x=S.inv[id];ask(`Apagar o aporte de ${brl(x.valor)} de ${pd(x.data).toLocaleDateString('pt-BR')}?`,()=>del('inv',id))};
+let adjId=null;
+$('adjForm').onsubmit=e=>{e.preventDefault();const x=S.inv[adjId],m=x&&mkt(x);if(!m){close('adjSheet');return}
+  const raw=$('adjVal').value.trim(),v=num(raw);const o={...x};
+  if(!raw)delete o.qtd;else if(v>0)o.qtd=v/m.pu;else{$('adjVal').focus();return}
+  put('inv',o);close('adjSheet')};
+$('invList').onclick=e=>{const aj=e.target.closest('[data-iadj]')?.dataset.iadj;
+  if(aj){const x=S.inv[aj],m=x&&mkt(x);if(!m)return;adjId=aj;$('adjForm').reset();
+    $('adjInfo').textContent=`Pelo preço oficial de ${pd(m.base).toLocaleDateString('pt-BR')}, este aporte vale R$ ${m.now.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}. Se o Nubank mostra outro valor, coloque aqui.`;
+    $('adjVal').value=x.qtd?String(m.now.toFixed(2)).replace('.',','):'';open('adjSheet');return}
+  const id=e.target.closest('[data-idel]')?.dataset.idel;if(!id)return;const x=S.inv[id];ask(`Apagar o aporte de ${brl(x.valor)} de ${pd(x.data).toLocaleDateString('pt-BR')}?`,()=>del('inv',id))};
 
 /* calibration */
 function fillCfg(){
@@ -797,6 +869,7 @@ $('bkGo').onclick=()=>{
 };
 
 fillCfg();render();start();
+loadTx();
 }
 </script>
 </body>
